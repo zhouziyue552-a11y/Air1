@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飞机大战 - 科技版</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 主菜单 -->
+        <div class="menu" id="mainMenu">
+            <h1 class="game-title">
+                <span class="neon">飞机大战</span>
+                <span class="subtitle">科技版</span>
+            </h1>
+            <div class="menu-options">
+                <button class="menu-btn highlight-btn" onclick="showInstructions()">
+                    <i class="fas fa-book"></i> 📖 玩法说明 (新手必看)
+                </button>
+                <button class="menu-btn" onclick="showCharacterSelect()">
+                    <i class="fas fa-gamepad"></i> 经典模式
+                </button>
+                <button class="menu-btn" onclick="startGame('endless')">
+                    <i class="fas fa-infinity"></i> 无尽模式
+                </button>
+                <button class="menu-btn" onclick="startGame('boss')">
+                    <i class="fas fa-dragon"></i> Boss挑战
+                </button>
+                <button class="menu-btn" onclick="showTwoPlayerMode()">
+                    <i class="fas fa-users"></i> 双人模式
+                </button>
+                <button class="menu-btn" onclick="showSkinShop()">
+                    <i class="fas fa-shopping-bag"></i> 皮肤商店
+                </button>
+                <button class="menu-btn" onclick="showMedalGallery()">
+                    <i class="fas fa-medal"></i> 勋章展馆
+                </button>
+                <button class="menu-btn" onclick="showSettings()">
+                    <i class="fas fa-cog"></i> 设置
+                </button>
+            </div>
+        </div>
+
+        <!-- 皮肤商店菜单 -->
+        <div class="menu skin-shop-menu" id="skinShopMenu">
+            <h2 class="menu-title">皮肤商店</h2>
+            <div class="skin-list" id="skinList"></div>
+            <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <!-- 支付界面 -->
+        <div class="menu payment-menu" id="paymentMenu">
+            <h2 class="menu-title">支付</h2>
+            <div class="payment-form">
+                <div class="form-group">
+                    <label for="phone">手机号码</label>
+                    <input type="tel" id="phone" placeholder="请输入手机号码">
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">支付方式</label>
+                    <select id="paymentMethod">
+                        <option value="alipay">支付宝</option>
+                        <option value="wechat">微信支付</option>
+                        <option value="creditCard">信用卡</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">金额</label>
+                    <input type="text" id="amount" readonly>
+                </div>
+                <button class="menu-btn pay-btn" onclick="processPayment()">确认支付</button>
+                <button class="menu-btn back-btn" onclick="closePayment()">取消</button>
+            </div>
+        </div>
+
+        <!-- 双人模式菜单 -->
+        <div class="menu two-player-menu" id="twoPlayerMenu">
+            <h2 class="menu-title">双人模式</h2>
+            <div class="menu-options">
+                <button class="menu-btn" onclick="startTwoPlayerGame('coop')">
+                    <i class="fas fa-handshake"></i> 双人合作
+                </button>
+                <button class="menu-btn" onclick="startTwoPlayerGame('versus')">
+                    <i class="fas fa-trophy"></i> 双人比拼
+                </button>
+                <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 勋章展馆菜单 -->
+        <div class="menu medal-gallery-menu" id="medalGalleryMenu">
+            <h2 class="menu-title">勋章展馆</h2>
+            <div class="medal-gallery" id="medalGallery"></div>
+            <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <!-- 玩法说明菜单 -->
+        <div class="menu instructions-menu" id="instructionsMenu">
+            <h2 class="menu-title">玩法说明</h2>
+            <div class="instructions-content">
+                <div class="instruction-section">
+                    <h3>单人模式操作</h3>
+                    <ul>
+                        <li><span class="key">方向键</span> - 移动飞机</li>
+                        <li><span class="key">空格键</span> - 射击</li>
+                        <li><span class="key">Shift键</span> - 全屏清怪 (消耗50能量)</li>
+                        <li><span class="key">Z键</span> - 护盾技能 (消耗30能量，5秒无敌)</li>
+                        <li><span class="key">X键</span> - 时间减缓 (消耗40能量，敌人减速3秒)</li>
+                        <li><span class="key">C键</span> - 火力全开 (消耗35能量，3秒双倍射击)</li>
+                        <li><span class="key">V键</span> - 生命恢复 (消耗45能量，恢复2点生命)</li>
+                        <li><span class="key">Esc键</span> - 暂停游戏</li>
+                    </ul>
+                </div>
+                <div class="instruction-section">
+                    <h3>双人模式操作</h3>
+                    <div class="two-player-controls">
+                        <div class="player-controls">
+                            <h4>玩家1 (蓝色战机)</h4>
+                            <ul>
+                                <li><span class="key">↑↓←→</span> - 移动飞机</li>
+                                <li><span class="key">空格键</span> - 射击</li>
+                                <li><span class="key">Shift键</span> - 全屏清怪 (消耗50能量)</li>
+                            </ul>
+                        </div>
+                        <div class="player-controls">
+                            <h4>玩家2 (橙色战机)</h4>
+                            <ul>
+                                <li><span class="key">W A S D</span> - 移动飞机</li>
+                                <li><span class="key">Q键</span> - 射击</li>
+                                <li><span class="key">E键</span> - 全屏清怪 (消耗50能量)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="instruction-section">
+                    <h3>游戏模式</h3>
+                    <ul>
+                        <li><strong>经典模式</strong> - 多关卡挑战，解锁新关卡</li>
+                        <li><strong>无尽模式</strong> - 无限波次，挑战最高分</li>
+                        <li><strong>Boss挑战</strong> - 专门挑战Boss的模式</li>
+                    </ul>
+                </div>
+                <div class="instruction-section">
+                    <h3>角色选择</h3>
+                    <p>选择不同属性的战机，每个角色都有独特的能力：</p>
+                    <ul>
+                        <li><strong>闪电战机</strong> - 速度快，擅长快速移动</li>
+                        <li><strong>重装战机</strong> - 防御高，初始有护盾</li>
+                        <li><strong>速度战机</strong> - 速度极快，适合闪避</li>
+                        <li><strong>火力战机</strong> - 初始武器等级高，伤害输出强</li>
+                        <li><strong>平衡战机</strong> - 各项属性均衡</li>
+                    </ul>
+                </div>
+                <div class="instruction-section">
+                    <h3>特殊技能系统</h3>
+                    <p>使用快捷键释放技能，每个技能消耗不同能量：</p>
+                    <ul>
+                        <li><span class="key">Shift</span> - 全屏清怪 (消耗50能量)</li>
+                        <li><span class="key">Z</span> - 护盾技能 (消耗30能量，5秒无敌)</li>
+                        <li><span class="key">X</span> - 时间减缓 (消耗40能量，敌人减速3秒)</li>
+                        <li><span class="key">C</span> - 火力全开 (消耗35能量，3秒双倍射击)</li>
+                        <li><span class="key">V</span> - 生命恢复 (消耗45能量，恢复2点生命)</li>
+                    </ul>
+                </div>
+                <div class="instruction-section">
+                    <h3>道具系统</h3>
+                    <ul>
+                        <li><span class="power-up health">💚</span> - 生命值+1</li>
+                        <li><span class="power-up weapon">🔫</span> - 武器升级</li>
+                        <li><span class="power-up shield">🛡️</span> - 获得护盾</li>
+                        <li><span class="power-up energy">⚡</span> - 能量回复</li>
+                    </ul>
+                </div>
+            </div>
+            <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <!-- 角色选择菜单 -->
+        <div class="menu character-select-menu" id="characterSelectMenu">
+            <h2 class="menu-title">选择角色</h2>
+            <div class="character-list" id="characterList">
+                <!-- 角色列表将通过JavaScript动态生成 -->
+            </div>
+            <div class="character-select-buttons">
+                <button class="menu-btn start-btn" onclick="confirmCharacter()">
+                    <i class="fas fa-play"></i> 开始游戏
+                </button>
+                <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 双人模式角色选择菜单 -->
+        <div class="menu two-player-character-menu" id="twoPlayerCharacterMenu">
+            <h2 class="menu-title">双人模式 - 选择角色</h2>
+            <div class="two-player-selection">
+                <div class="player-selection">
+                    <h3 class="player-title player1-title">玩家1 (蓝色战机)</h3>
+                    <div class="character-list" id="characterListPlayer1">
+                        <!-- 玩家1角色列表 -->
+                    </div>
+                    <div class="selected-character-info" id="selectedCharacterInfo1">
+                        已选择: 闪电战机
+                    </div>
+                </div>
+                <div class="player-selection">
+                    <h3 class="player-title player2-title">玩家2 (橙色战机)</h3>
+                    <div class="character-list" id="characterListPlayer2">
+                        <!-- 玩家2角色列表 -->
+                    </div>
+                    <div class="selected-character-info" id="selectedCharacterInfo2">
+                        已选择: 闪电战机
+                    </div>
+                </div>
+            </div>
+            <div class="character-select-buttons">
+                <button class="menu-btn start-btn" onclick="confirmTwoPlayerCharacters()">
+                    <i class="fas fa-play"></i> 开始游戏
+                </button>
+                <button class="menu-btn back-btn" onclick="backToMainMenu()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 关卡选择菜单 -->
+        <div class="menu level-select-menu" id="levelSelectMenu">
+            <h2 class="menu-title">选择关卡</h2>
+            <div class="level-list" id="levelList">
+                <!-- 关卡列表将通过JavaScript动态生成 -->
+            </div>
+            <div class="skip-level-info">
+                <p>跳关令牌: <span id="skipLevelTokens">2</span></p>
+                <button class="menu-btn skip-btn" onclick="skipLevel()">
+                    <i class="fas fa-forward"></i> 跳过关卡
+                </button>
+            </div>
+            <div class="level-select-buttons">
+                <button class="menu-btn start-btn" onclick="startGameFromLevelSelect()">
+                    <i class="fas fa-play"></i> 开始游戏
+                </button>
+                <button class="menu-btn back-btn" onclick="backToMenu()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            </div>
+        </div>
+
+        <!-- 设置菜单 -->
+        <div class="menu settings-menu" id="settingsMenu">
+            <h2 class="menu-title">设置</h2>
+            <div class="settings-options">
+                <div class="setting-item">
+                    <label>音量</label>
+                    <input type="range" id="volume" min="0" max="100" value="70">
+                </div>
+                <div class="setting-item">
+                    <label>难度</label>
+                    <select id="difficulty">
+                        <option value="easy">简单</option>
+                        <option value="normal" selected>普通</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>控制方式</label>
+                    <select id="control">
+                        <option value="keyboard" selected>键盘</option>
+                        <option value="mouse">鼠标</option>
+                    </select>
+                </div>
+            </div>
+            <button class="menu-btn back-btn" onclick="hideSettings()">
+                <i class="fas fa-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="game-info">
+                    <div class="score">分数: <span id="score">0</span></div>
+                    <div class="lives">生命: <span id="lives">3</span></div>
+                    <div class="level">等级: <span id="level">1</span></div>
+                    <div class="energy">能量: <span id="energy">100</span></div>
+                </div>
+                <button class="pause-btn" onclick="togglePause()">
+                    <i class="fas fa-pause"></i>
+                </button>
+            </div>
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div class="game-controls">
+                <button class="special-btn" onclick="useSpecial()">
+                    <i class="fas fa-bolt"></i> 特殊技能
+                </button>
+            </div>
+        </div>
+
+        <!-- 暂停菜单 -->
+        <div class="menu pause-menu" id="pauseMenu">
+            <h2 class="menu-title">游戏暂停</h2>
+            <div class="menu-options">
+                <button class="menu-btn" onclick="togglePause()">
+                    <i class="fas fa-play"></i> 继续游戏
+                </button>
+                <button class="menu-btn" onclick="showSettings()">
+                    <i class="fas fa-cog"></i> 设置
+                </button>
+                <button class="menu-btn" onclick="backToMenu()">
+                    <i class="fas fa-home"></i> 返回主菜单
+                </button>
+            </div>
+        </div>
+
+        <!-- 游戏结束菜单 -->
+        <div class="menu game-over-menu" id="gameOverMenu">
+            <h2 class="menu-title">游戏结束</h2>
+            <div class="game-over-info">
+                <p>最终分数: <span id="finalScore">0</span></p>
+                <p>达到等级: <span id="finalLevel">1</span></p>
+                <p>击败敌人: <span id="enemiesKilled">0</span></p>
+            </div>
+            <div class="menu-options">
+                <button class="menu-btn" onclick="restartGame()">
+                    <i class="fas fa-redo"></i> 重新开始
+                </button>
+                <button class="menu-btn" id="nextLevelBtn" onclick="nextLevel()" style="display: none;">
+                    <i class="fas fa-forward"></i> 下一关
+                </button>
+                <button class="menu-btn" onclick="backToMenu()">
+                    <i class="fas fa-home"></i> 返回主菜单
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 确保主菜单在页面加载时显示
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('mainMenu').style.display = 'flex';
+            console.log('DOM加载完成，主菜单已显示');
+        });
+    </script>
+
+    <script src="js/entities/Player.js"></script>
+    <script src="js/entities/Enemy.js"></script>
+    <script src="js/entities/Boss.js"></script>
+    <script src="js/entities/Bullet.js"></script>
+    <script src="js/entities/PowerUp.js"></script>
+    <script src="js/systems/Audio.js"></script>
+    <script src="js/systems/EffectSystem.js"></script>
+    <script src="js/systems/AchievementSystem.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
